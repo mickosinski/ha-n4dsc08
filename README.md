@@ -2,13 +2,9 @@
 
 Custom integration for the eight-channel N4DSC08 DS18B20 module through a **transparent TCP to RS485 gateway**. Communication uses Modbus **RTU frames with CRC over TCP**, not Modbus TCP (MBAP).
 
-## Before uploading to GitHub (one-time step)
 
-1. Create a **public** GitHub repository named `ha-n4dsc08`.
-2. Replace **OWNER** with your GitHub username in `custom_components/n4dsc08/manifest.json` in the `documentation`, `issue_tracker`, and `codeowners` fields. Keep the `@` before the username in `codeowners`.
-3. Upload the **contents** of this ZIP to the repository root, keeping the directory tree. Do not upload only the ZIP.
-4. In Home Assistant open HACS > menu > Custom repositories; paste your public repository URL, select **Integration**, add and install.
-5. Restart Home Assistant. Open Settings > Devices & services > Add integration > **N4DSC08 RTU over TCP**.
+1. In Home Assistant open HACS > menu > Custom repositories; paste your public repository URL, select **Integration**, add and install.
+2. Restart Home Assistant. Open Settings > Devices & services > Add integration > **N4DSC08 RTU over TCP**.
 
 Example repository layout:
 
