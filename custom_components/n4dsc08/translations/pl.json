@@ -1,0 +1,39 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "N4DSC08 - RTU over TCP",
+        "description": "Konwerter musi przekazywac surowe ramki RTU z CRC (nie Modbus TCP/MBAP).",
+        "data": {
+          "host": "Adres IP lub nazwa hosta konwertera",
+          "port": "Port TCP konwertera",
+          "slave": "Adres Modbus RTU (Slave ID)"
+        },
+        "data_description": {
+          "host": "Adres konwertera Ethernet-RS485",
+          "port": "Port TCP transparentnego serwera szeregowego",
+          "slave": "Adres urzadzenia N4DSC08, standardowo 1"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nie udalo sie odczytac rejestru 160. Sprawdz adres, port, slave, tryb RTU i RS485."
+    },
+    "abort": {
+      "already_configured": "Urzadzenie jest juz skonfigurowane"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje N4DSC08",
+        "data": {
+          "scan_interval": "Interwal odczytu (s)"
+        },
+        "data_description": {
+          "scan_interval": "Co ile sekund odczytywac 8 temperatur (5-3600)"
+        }
+      }
+    }
+  }
+}
