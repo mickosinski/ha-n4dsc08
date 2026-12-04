@@ -1,4 +1,4 @@
-"""Eight signed offset registers, in 0.1 C steps; raw signed 16-bit."""
+"""Eight signed raw correction registers (manual does not specify scale)."""
 from homeassistant.components.number import NumberEntity, NumberMode
 from homeassistant.helpers.entity import EntityCategory
 from .const import DOMAIN
@@ -42,19 +42,18 @@ class BaseSetting(N4Entity, NumberEntity):
         await self.coordinator.async_request_refresh()
 
 class Correction(BaseSetting):
-    _attr_native_min_value = -3276.7
-    _attr_native_max_value = 3276.7
-    _attr_native_step = 0.1
-    _attr_native_unit_of_measurement = "°C"
+    _attr_native_min_value = -32768
+    _attr_native_max_value = 32767
+    _attr_native_step = 1
 
     def __init__(self, entry, client, coordinator, i):
         super().__init__(entry, client, coordinator, 192 + i, f"correction_{i+1}", f"Korekcja {i+1}")
 
     def decode(self, raw):
-        return round((raw - 65536 if raw >= 32768 else raw) / 10, 1)
+        return raw - 65536 if raw >= 32768 else raw
 
     def encode(self, value):
-        return round(value * 10) & 0xffff
+        return int(value) & 0xffff
 
 class Anomaly(BaseSetting):
     _attr_native_min_value = 0
@@ -62,4 +61,4 @@ class Anomaly(BaseSetting):
     _attr_native_step = 1
 
     def __init__(self, entry, client, coordinator):
-        super().__init__(entry, client, coordinator, 244, "anomaly", "Prog anomalii (0.1°C / 100 ms)")
+        super().__init__(entry, client, coordinator, 244, "anomaly", "Prog anomalii (wartosc rejestru)")

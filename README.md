@@ -1,27 +1,65 @@
-# N4DSC08 - Home Assistant (RTU over TCP)
+# N4DSC08 RTU over TCP for Home Assistant
 
-## Instalacja
-1. Rozpakuj ZIP. Skopiuj folder `custom_components/n4dsc08` do katalogu `/config/custom_components/n4dsc08` w Home Assistant.
-2. Uruchom ponownie Home Assistant.
-3. Ustawienia > Urzadzenia i uslugi > Dodaj integracje > N4DSC08 RTU over TCP.
-4. Podaj IP i port konwertera oraz adres slave (domyslnie 1).
-5. Zmien interwal odczytu w Opcjach. Nazwy temperatur mozesz zmieniac w interfejsie encji HA.
+Custom integration for the eight-channel N4DSC08 DS18B20 module through a **transparent TCP to RS485 gateway**. Communication uses Modbus **RTU frames with CRC over TCP**, not Modbus TCP (MBAP).
 
-## HACS
-To paczka custom integration w strukturze zgodnej z HACS. Aby instalowac przez HACS, umiesc zawartosc ZIP w repozytorium GitHub, dodaj repozytorium w HACS jako Custom repository (typ Integration) i zainstaluj. ZIP sam w sobie nie jest repozytorium HACS.
+## Before uploading to GitHub (one-time step)
 
-## Funkcje
-- 8 temperatur DS18B20, FC03, rejestry 160-167; skala 0.1 C; signed int16; 0x8000 = niedostepny.
-- 8 korekcji temperatury: FC03/FC06, rejestry 192-199, jednostka 0.1 C.
-- Tryb sond: rejestr 243, 0/1.
-- Prog wykrywania anomalii: rejestr 244 (0-255).
-- Interwal odczytu 5-3600 sekund.
+1. Create a **public** GitHub repository named `ha-n4dsc08`.
+2. Replace **OWNER** with your GitHub username in `custom_components/n4dsc08/manifest.json` in the `documentation`, `issue_tracker`, and `codeowners` fields. Keep the `@` before the username in `codeowners`.
+3. Upload the **contents** of this ZIP to the repository root, keeping the directory tree. Do not upload only the ZIP.
+4. In Home Assistant open HACS > menu > Custom repositories; paste your public repository URL, select **Integration**, add and install.
+5. Restart Home Assistant. Open Settings > Devices & services > Add integration > **N4DSC08 RTU over TCP**.
 
-## Wazne
-- Konwerter musi dzialac w trybie transparentnego TCP/serial, nie jako bramka Modbus TCP z naglowkiem MBAP.
-- Parametry RS485 ustaw w konwerterze: domyslnie 9600, 8N1.
-- Wylacz automatyczne raportowanie N4DSC08 (rejestr 245 = 0); spontaniczne ramki moga kolidowac z odczytami.
-- Nie uruchamiaj rownolegle innego mastera na tym samym polaczeniu TCP/RS485.
-- Zmiany korekcji i ustawien sond zapisywane sa do urzadzenia.
-- Wersja 1.0.0 jest implementacja do testow, nie byla zweryfikowana z fizycznym N4DSC08.
-- Zaleznosc: pymodbus 3.11.4; dla innych wersji API moze sie roznic.
+Example repository layout:
+
+```text
+ha-n4dsc08/
+  hacs.json
+  README.md
+  custom_components/
+    n4dsc08/
+      __init__.py
+      manifest.json
+      config_flow.py
+      modbus.py
+      const.py
+      entity.py
+      sensor.py
+      number.py
+      select.py
+      strings.json
+      brand/icon.png
+      translations/pl.json
+      translations/en.json
+```
+
+## Configuration
+
+- Gateway host/IP: your TCP to RS485 converter address
+- TCP port: the converter's **transparent serial TCP** port (default shown as 502, but depends on converter)
+- Slave ID: 1 by default
+- RS485 serial settings on converter: 9600 baud, 8N1 (device factory defaults)
+- Device automatic reporting must be disabled: register 245 = 0, or unsolicited RTU frames may disrupt polling.
+- The UI checks communication by reading register 160 on setup. Options allow polling every 5 to 3600 seconds.
+
+## Entities
+
+- 8 temperature sensors, FC03 holding registers 160-167; signed 16-bit / 10 degrees Celsius, error 0x8000 marks entity unavailable.
+- 8 raw signed correction register numbers, FC03/FC06 addresses 192-199. **The manual does not specify a correction scale**, so these are deliberately presented as raw register values. Verify the scaling before adjusting.
+- Sensor probe mode select: register 243, values 0 or 1.
+- Anomaly threshold raw number: register 244, values 0-255. The manual's example for 255 is inconsistent with 0.1-degree steps, so treat it as a raw setting.
+
+All write entities are configuration entities. Changing them writes to physical hardware. The integration does **not** expose address, baud rate, factory reset or automatic reporting as write entities.
+
+## Troubleshooting
+
+- No entities? Confirm transparent RTU-over-TCP mode, not Modbus TCP gateway mode; inspect TCP port, RS485 polarity, device slave ID, baud/parity.
+- Values unavailable? `0x8000` indicates sensor fault; check sensor wiring.
+- Avoid two Modbus masters sharing the same gateway/session.
+- If your converter uses Modbus TCP/MBAP, this integration is not compatible with that mode.
+
+## Compatibility and status
+
+Requires Home Assistant with custom integration support and `pymodbus==3.11.4`. Source syntax and packaging were checked, but **no live Home Assistant or hardware end-to-end test has been performed**. Treat version 1.0.0 as an initial test release.
+
+Visual in this file was generated with Microsoft Copilot.
