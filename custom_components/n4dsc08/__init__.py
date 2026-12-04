@@ -1,7 +1,7 @@
 """N4DSC08 integration."""
 from datetime import timedelta
 import logging
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import ConfigEntry, ConfigEntryNotReady
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from .const import DOMAIN, DEFAULT_SCAN
@@ -23,10 +23,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = DataUpdateCoordinator(hass, _LOGGER, name=f"N4DSC08 {entry.entry_id}", update_method=update, update_interval=timedelta(seconds=entry.options.get("scan_interval", DEFAULT_SCAN)))
     try:
         await coordinator.async_config_entry_first_refresh()
-    except Exception:
+    except Exception as err:
         client.close()
-        raise
+        raise ConfigEntryNotReady(f"N4DSC08 nie odpowiada: {err}") from err
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = (client, coordinator)
+    entry.async_on_unload(entry.add_update_listener(_options_updated))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
@@ -36,3 +37,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         client.close()
         return True
     return False
+
+
+async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Reload on options change."""
+    await hass.config_entries.async_reload(entry.entry_id)

@@ -14,6 +14,7 @@ class DeviceClient:
             self._client = AsyncModbusTcpClient(self.host, port=self.port, framer=FramerType.RTU, timeout=4, retries=1)
         if not self._client.connected:
             if not await self._client.connect():
+                self.close()
                 raise ConnectionError("Nie mozna polaczyc z konwerterem TCP/RS485")
 
     async def read(self, address, count=1):

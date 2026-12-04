@@ -34,7 +34,7 @@ class N4DSC08Flow(config_entries.ConfigFlow, domain=DOMAIN):
     def async_get_options_flow(config_entry):
         return N4DSC08Options()
 
-class N4DSC08Options(config_entries.OptionsFlowWithReload):
+class N4DSC08Options(config_entries.OptionsFlow):
     async def async_step_init(self, user_input=None):
         if user_input is not None:
             return self.async_create_entry(data=user_input)
