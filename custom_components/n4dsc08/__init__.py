@@ -5,12 +5,12 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from .const import DOMAIN, DEFAULT_SCAN
-from .modbus import DeviceClient
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = ["sensor", "number", "select"]
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    from .modbus import DeviceClient
     client = DeviceClient(entry.data["host"], entry.data["port"], entry.data["slave"])
 
     async def update():

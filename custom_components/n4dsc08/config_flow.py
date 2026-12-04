@@ -3,7 +3,6 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
 from .const import DOMAIN, DEFAULT_PORT, DEFAULT_SLAVE, DEFAULT_SCAN
-from .modbus import DeviceClient
 
 class N4DSC08Flow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
@@ -11,6 +10,7 @@ class N4DSC08Flow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_user(self, user_input=None):
         errors = {}
         if user_input is not None:
+            from .modbus import DeviceClient
             client = DeviceClient(user_input["host"], user_input["port"], user_input["slave"])
             try:
                 result = await client.read(160, 1)

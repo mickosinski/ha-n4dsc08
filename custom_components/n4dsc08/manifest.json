@@ -1,14 +1,14 @@
 {
   "domain": "n4dsc08",
   "name": "N4DSC08 RTU over TCP",
-  "version": "1.0.0",
-  "documentation": "https://github.com/OWNER/ha-n4dsc08",
+  "version": "1.0.1",
+  "documentation": "https://github.com/mickosinski/ha-n4dsc08",
   "iot_class": "local_polling",
   "config_flow": true,
   "requirements": [
     "pymodbus==3.11.4"
   ],
-  "issue_tracker": "https://github.com/OWNER/ha-n4dsc08/issues",
+  "issue_tracker": "https://github.com/mickosinski/ha-n4dsc08/issues",
   "codeowners": [
     "@mickosinski"
   ]

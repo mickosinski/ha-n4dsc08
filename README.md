@@ -3,8 +3,8 @@
 Custom integration for the eight-channel N4DSC08 DS18B20 module through a **transparent TCP to RS485 gateway**. Communication uses Modbus **RTU frames with CRC over TCP**, not Modbus TCP (MBAP).
 
 
-1. In Home Assistant open HACS > menu > Custom repositories; paste your public repository URL, select **Integration**, add and install.
-2. Restart Home Assistant. Open Settings > Devices & services > Add integration > **N4DSC08 RTU over TCP**.
+4. In Home Assistant open HACS > menu > Custom repositories; paste your public repository URL, select **Integration**, add and install.
+5. Restart Home Assistant. Open Settings > Devices & services > Add integration > **N4DSC08 RTU over TCP**.
 
 Example repository layout:
 
@@ -56,6 +56,10 @@ All write entities are configuration entities. Changing them writes to physical 
 
 ## Compatibility and status
 
-Requires Home Assistant with custom integration support and `pymodbus==3.11.4`. Source syntax and packaging were checked, but **no live Home Assistant or hardware end-to-end test has been performed**. Treat version 1.0.0 as an initial test release.
+Requires Home Assistant with custom integration support and `pymodbus==3.11.4`. Source syntax and packaging were checked, but **no live Home Assistant or hardware end-to-end test has been performed**. Treat version 1.0.1 as an initial test release.
 
 Visual in this file was generated with Microsoft Copilot.
+
+## v1.0.1: configuration form loading hotfix
+
+Imports of PyModbus are now delayed until the connection test, rather than during config-flow initialization. This prevents a missing or incompatible PyModbus package from crashing the configuration form itself. It does **not** guarantee that the installed PyModbus version works with the gateway. If the form still fails, inspect the full Home Assistant Core logs for a Python traceback.

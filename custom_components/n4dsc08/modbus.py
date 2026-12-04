@@ -1,7 +1,5 @@
 """RTU frames with CRC transported over a transparent TCP socket."""
 import asyncio
-from pymodbus import FramerType
-from pymodbus.client import AsyncModbusTcpClient
 
 class DeviceClient:
     def __init__(self, host, port, slave):
@@ -11,6 +9,8 @@ class DeviceClient:
 
     async def _connect(self):
         if self._client is None:
+            from pymodbus import FramerType
+            from pymodbus.client import AsyncModbusTcpClient
             self._client = AsyncModbusTcpClient(self.host, port=self.port, framer=FramerType.RTU, timeout=4, retries=1)
         if not self._client.connected:
             if not await self._client.connect():
