@@ -17,8 +17,10 @@ class N4DSC08Flow(config_entries.ConfigFlow, domain=DOMAIN):
                 result = await client.read(160, 1)
                 if len(result) != 1:
                     raise ValueError("Brak rejestru")
-            except Exception:
-                errors["base"] = "cannot_connect"
+            except Exception as err:
+            import logging
+            logging.getLogger(__name__).exception("N4DSC08: Blad podczas odczytu rejestru 160")
+            errors["base"] = "cannot_connect"
             finally:
                 client.close()
             if not errors:
