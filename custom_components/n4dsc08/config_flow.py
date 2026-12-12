@@ -2,6 +2,7 @@
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
+from homeassistant.helpers import selector
 from .const import DOMAIN, DEFAULT_PORT, DEFAULT_SLAVE, DEFAULT_SCAN
 
 class N4DSC08Flow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -13,8 +14,8 @@ class N4DSC08Flow(config_entries.ConfigFlow, domain=DOMAIN):
             from .modbus import DeviceClient
             client = DeviceClient(user_input["host"], user_input["port"], user_input["slave"])
             try:
-                result = await client.read(160, 1)
-                if len(result) != 1:
+                result = await client.read(161, 1)
+                if len(result) == 0:
                     raise ValueError("Brak rejestru")
             except Exception:
                 errors["base"] = "cannot_connect"
@@ -26,7 +27,7 @@ class N4DSC08Flow(config_entries.ConfigFlow, domain=DOMAIN):
                 return self.async_create_entry(title=f'N4DSC08 ({user_input["host"]} / {user_input["slave"]})', data=user_input)
         schema = vol.Schema({vol.Required("host", default=(user_input or {}).get("host", "192.168.1.100")): str,
                              vol.Required("port", default=(user_input or {}).get("port", DEFAULT_PORT)): vol.All(vol.Coerce(int), vol.Range(min=1,max=65535)),
-                             vol.Required("slave", default=(user_input or {}).get("slave", DEFAULT_SLAVE)): vol.All(vol.Coerce(int), vol.Range(min=1,max=247))})
+                             vol.Required("slave", default=(user_input or {}).get("slave", DEFAULT_SLAVE)): selector.NumberSelector(selector.NumberSelectorConfig(min=1, max=247, step=1, mode=selector.NumberSelectorMode.BOX))})
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
 
     @staticmethod
