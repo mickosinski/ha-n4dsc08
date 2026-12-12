@@ -3,7 +3,9 @@ import asyncio
 
 class DeviceClient:
     def __init__(self, host, port, slave):
-        self.host, self.port, self.slave = host, port, slave
+        self.host = host
+        self.port = int(port)
+        self.slave = int(slave)
         self._client = None
         self._lock = asyncio.Lock()
 
