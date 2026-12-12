@@ -14,8 +14,8 @@ class N4DSC08Flow(config_entries.ConfigFlow, domain=DOMAIN):
             from .modbus import DeviceClient
             client = DeviceClient(user_input["host"], user_input["port"], user_input["slave"])
             try:
-                result = await client.read(161, 1)
-                if len(result) == 0:
+                result = await client.read(160, 1)
+                if len(result) != 1:
                     raise ValueError("Brak rejestru")
             except Exception:
                 errors["base"] = "cannot_connect"
