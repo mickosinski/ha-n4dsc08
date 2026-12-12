@@ -31,8 +31,8 @@ class N4DSC08Flow(config_entries.ConfigFlow, domain=DOMAIN):
             try:
                 client = DeviceClient(
                     user_input["host"],
-                    user_input["port"],
-                    user_input["slave"],
+                    int(user_input["port"]),
+                    int(user_input["slave"]),
                 )
 
                 result = await client.read(160, 1)
